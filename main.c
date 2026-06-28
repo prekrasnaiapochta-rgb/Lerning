@@ -1,5 +1,5 @@
 #include <stdio.h>
-#include<string.h>
+#include <string.h>
 #define MAX_STUDENT 100
 #define NAME_SIZE 50
 int count = 0;
@@ -60,8 +60,55 @@ void ChangeStudentGrade(Student *students){
     else{
         students[ID -1].grade = NG;
     }
-    
-    
+}
+void SaveToFile(Student *students, char *name){
+    // fopen({Название файла - char[]}, {Тип открытия(w, r, x) - char[]})
+    FILE *file = fopen(name, "w");
+    if(file == NULL){
+        printf("error to open");
+        return;
+    }
+    // fprintf({Указатель на файл - FILE*}, "", a,b,c,)
+    // "" и  a, b, c - также как в стандартном printf()
+
+
+
+    fprintf(file, "%d\n", count);
+    for(int i = 0; i < count; i++){
+        fprintf(file, "%s %d %d \n", students[i].name, students[i].age, students[i].grade);
+    }    
+    fclose(file);
+    return;
+}
+
+void LoadFromFile(Student *students, char *name){
+    FILE *file = fopen(name, "r");
+    if(file == NULL){
+        printf("error to open:(");
+        return;
+    }
+    int c;
+    if(fscanf(file, "%d", &c) != 1){
+        printf("ERROR TO READ FILE");
+        fclose(file);
+        return;
+    };
+    if(count + c > MAX_STUDENT){
+        printf("too many student in file");
+        fclose(file);
+        return;
+    }
+    int caunt = count;
+    for(int i = caunt; i < caunt +c; i++){
+        if(fscanf(file, "%49s %d %d", students[i].name, &students[i].age, &students[i].grade) != 3){
+            printf("error on %d string", i - count);
+            fclose(file);
+            return;
+        }
+        count++;
+    }
+    fclose(file);
+    return;
 }
 void printMenu(){
     printf("===== Student Manager ===== \n1. Add student \n2. Show all students\n3. Find student by name\n4. Change student grade\n5. Save students to file \n6. Load students from file\n0. Exit\nChoose option:  ");
@@ -69,28 +116,42 @@ void printMenu(){
 int main(){
     
     Student students[MAX_STUDENT];
-    printMenu();
-    
     int option;
-    scanf("%d", &option);
-    switch (option){
-    case 1:
-        addStudent(students);
-        break;
-    case 2:
-        printAll(students);
-        break;
-    case 3:
-        findeByName(students);
-        break;
-    case 4:
-        printAll(students);
-        ChangeStudentGrade(students);
-        break; 
-    default:
-        printf("Unknow funkcia \n");
-        break;
+    char fileName[NAME_SIZE];
+    while(1){
+        printMenu();
+        
+        scanf("%d", &option);
+        switch (option){
+            case 1:
+                addStudent(students);
+                break;
+            case 2:
+                printAll(students);
+                break;
+            case 3:
+                findeByName(students);
+                break;
+            case 4:
+                printAll(students);
+                ChangeStudentGrade(students);
+                break;
+            case 5:
+                printf("Print name of file: ");
+                scanf("%s", fileName); 
+                SaveToFile(students, fileName);
+                break; 
+            case 6:
+                printf("Print name of file: ");
+                scanf("%s", fileName); 
+                LoadFromFile(students, fileName);
+                printAll(students);
+                break; 
+            default:
+                printf("Unknow funkcia \n");
+                break;
+            }
+            // scanf("%d",option );
     }
-    scanf("%d",option );
-    return 0;
+    printAll(students);
 }
